@@ -359,6 +359,7 @@ app.use(((err, req, res, next) => {
             : err.message,
     });
 }) as express.ErrorRequestHandler);
+if (env.COLLAB_STATIC === "1") app.use(express.static("apps/web/out"));
 server.listen(Number(env.PORT || 4000), () =>
   console.log("Listening", env.PORT),
 );

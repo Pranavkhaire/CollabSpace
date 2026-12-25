@@ -1,0 +1,9 @@
+{
+  "name": "web",
+  "private": true,
+  "scripts": {
+    "build": "next build --webpack",
+    "dev": "next dev --webpack",
+    "start": "next start"
+  }
+}

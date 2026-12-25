@@ -1,0 +1,167 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  OWNER
+  ADMIN
+  MEMBER
+  VIEWER
+}
+
+model User {
+  messages Message[]
+  visits   Visit[]
+  alerts   Alert[]
+  id       String    @id @default(cuid())
+  email    String    @unique
+  name     String
+  password String
+  epoch    Int       @default(0)
+  theme    String    @default("light")
+  members  Member[]
+  created  DateTime  @default(now())
+}
+
+model Space {
+  id          String     @id @default(cuid())
+  name        String
+  description String     @default("")
+  members     Member[]
+  invites     Invite[]
+  resources   Resource[]
+  events      Event[]
+  updated     DateTime   @default(now())
+}
+
+model Member {
+  uid    String
+  sid    String
+  user   User     @relation(fields: [uid], references: [id], onDelete: Cascade)
+  space  Space    @relation(fields: [sid], references: [id], onDelete: Cascade)
+  role   Role
+  joined DateTime @default(now())
+
+  @@id([uid, sid])
+  @@index([sid])
+}
+
+model Invite {
+  id      String   @id @default(cuid())
+  hash    String   @unique
+  sid     String
+  space   Space    @relation(fields: [sid], references: [id], onDelete: Cascade)
+  role    Role
+  expires DateTime
+
+  @@index([sid])
+}
+
+model Resource {
+  runs     Run[]
+  state    Bytes?
+  versions Version[]
+  messages Message[]
+  visits   Visit[]
+  id       String    @id @default(cuid())
+  sid      String
+  space    Space     @relation(fields: [sid], references: [id], onDelete: Cascade)
+  kind     String
+  name     String
+  creator  String
+  created  DateTime  @default(now())
+  updated  DateTime  @default(now())
+
+  @@unique([sid, kind, name])
+}
+
+model Event {
+  id      Int      @id @default(autoincrement())
+  sid     String
+  space   Space    @relation(fields: [sid], references: [id], onDelete: Cascade)
+  text    String
+  created DateTime @default(now())
+
+  @@index([sid, id])
+}
+
+model Visit {
+  uid      String
+  user     User     @relation(fields: [uid], references: [id], onDelete: Cascade)
+  rid      String
+  resource Resource @relation(fields: [rid], references: [id], onDelete: Cascade)
+  seen     DateTime @default(now())
+
+  @@id([uid, rid])
+  @@index([rid])
+}
+
+model Message {
+  id        Int        @id @default(autoincrement())
+  rid       String
+  resource  Resource   @relation(fields: [rid], references: [id], onDelete: Cascade)
+  uid       String
+  user      User       @relation(fields: [uid], references: [id])
+  nonce     String
+  body      String
+  reply     Int?
+  shared    String?
+  created   DateTime   @default(now())
+  edited    DateTime?
+  reactions Reaction[]
+
+  @@unique([uid, rid, nonce])
+  @@index([rid, id])
+}
+
+model Reaction {
+  mid     Int
+  message Message @relation(fields: [mid], references: [id], onDelete: Cascade)
+  uid     String
+  emoji   String
+
+  @@id([mid, uid, emoji])
+}
+
+model Alert {
+  id      Int      @id @default(autoincrement())
+  uid     String
+  user    User     @relation(fields: [uid], references: [id], onDelete: Cascade)
+  sid     String
+  rid     String
+  text    String
+  read    Boolean  @default(false)
+  created DateTime @default(now())
+
+  @@index([uid, sid, id])
+}
+
+model Version {
+  id       String   @id @default(cuid())
+  rid      String
+  resource Resource @relation(fields: [rid], references: [id], onDelete: Cascade)
+  uid      String
+  text     String
+  created  DateTime @default(now())
+
+  @@index([rid, created])
+}
+
+model Run {
+  id       Int      @id @default(autoincrement())
+  rid      String
+  resource Resource @relation(fields: [rid], references: [id], onDelete: Cascade)
+  uid      String
+  source   String
+  language String
+  status   String
+  output   String   @default("")
+  created  DateTime @default(now())
+
+  @@index([rid, id])
+}

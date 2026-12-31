@@ -60,14 +60,12 @@ export default function Chat({ r, w, me, socket, write, go, online }: any) {
     if (!text.trim() || busy || !online) return;
     wait(true);
     try {
-      const ack = await socket
-        .timeout(5000)
-        .emitWithAck("send", {
-          rid: r.id,
-          body: text,
-          reply: reply?.id,
-          nonce: (nonce.current ||= crypto.randomUUID()),
-        });
+      const ack = await socket.timeout(5000).emitWithAck("send", {
+        rid: r.id,
+        body: text,
+        reply: reply?.id,
+        nonce: (nonce.current ||= crypto.randomUUID()),
+      });
       if (ack.error) throw Error(ack.error);
       type("");
       to(null);
@@ -199,7 +197,7 @@ export default function Chat({ r, w, me, socket, write, go, online }: any) {
                   {m.user.name}
                 </button>
               ))}
-          <div className="row">
+          <div className="row composer">
             <textarea
               aria-label="Message"
               disabled={busy}

@@ -1,166 +1,365 @@
 // Public tour. The illustration contains example project content only.
-import { Logo } from "./ui";
+import { useState } from "react";
+import { Icon, Logo } from "./ui";
 const features = [
   [
-    "#",
+    "Chat",
     "Team chat",
     "Keep decisions in channels. Reply, react and share work in context.",
   ],
   [
-    "☷",
+    "Document",
     "Documents",
     "Write together with live selections, rich text and saved versions.",
   ],
-  ["✎", "Whiteboards", "Map a flow, add a sticky note and export the result."],
   [
-    "</>",
+    "Board",
+    "Whiteboards",
+    "Map a flow, add a sticky note and export the result.",
+  ],
+  [
+    "Code",
     "Code rooms",
     "Pair on a single file with live cursors and five languages.",
   ],
 ];
+const tools = ["Board", "Document", "Chat", "Code"];
+function Waves() {
+  return (
+    <svg
+      className="waves"
+      viewBox="0 0 1440 740"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="wave">
+          <stop stopColor="#7c60ff" />
+          <stop offset=".48" stopColor="#aa75ff" />
+          <stop offset="1" stopColor="#56dbff" />
+        </linearGradient>
+      </defs>
+      <g fill="none" stroke="url(#wave)" strokeWidth=".8">
+        {Array.from({ length: 38 }, (_, i) => (
+          <path
+            key={i}
+            d={`M-40 ${560 + i * 5} C 480 ${880 - i * 4} 760 ${490 + i * 12} 1100 ${300 + i * 4} S1400 ${210 - i * 8} 1540 ${60 + i * 3}`}
+          />
+        ))}
+      </g>
+    </svg>
+  );
+}
 export default function Landing({ auth }: { auth: (s: string) => void }) {
+  const [view, setView] = useState("Board");
   const start = () => auth("Get started");
   return (
     <div className="landing">
-      <nav className="row">
-        <Logo />
-        <div className="row links">
-          <a href="#features">Features</a>
-          <a href="#tour">How it works</a>
-        </div>
-        <div className="row">
-          <button onClick={() => auth("Sign in")}>Sign in</button>
-          <button className="primary" onClick={start}>
-            Get started <span>→</span>
-          </button>
-        </div>
-      </nav>
-      <main className="hero">
-        <div className="eyebrow">
-          <i /> Real-time collaboration
-        </div>
-        <h1>
-          Great work happens
-          <br />
-          <em>together.</em>
-        </h1>
-        <p>
-          Bring your team’s chats, docs, whiteboards, and code into
-          <br className="wide" /> one beautifully connected workspace.
-        </p>
-        <div className="row ctas">
-          <button className="primary" onClick={start}>
-            Get started for free　→
-          </button>
-          <a className="btn" href="#tour">
-            How it works　↓
-          </a>
-        </div>
-        <svg
-          className="plane"
-          viewBox="0 0 240 180"
-          fill="none"
-          stroke="#8561eb"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden
-        >
-          <path
-            d="M2 175Q112 176 85 125C67 99 33 135 79 141Q123 148 151 75"
-            strokeDasharray="6 8"
-          />
-          <path fill="#d5c5ff" d="M115 40L221 6L169 100L154 59Z" />
-          <path fill="#f6f1ff" d="M154 59L221 6L143 53L135 88Z" />
-          <path d="M135 88L160 75" />
-        </svg>
-        <svg
-          className="spark"
-          viewBox="0 0 130 140"
-          stroke="#eea52a"
-          strokeWidth="3"
-          fill="#ffdd79"
-          strokeLinejoin="round"
-          aria-hidden
-        >
-          <path d="M50 35 Q52 81 12 90 Q56 87 63 132 Q59 84 103 74 Q61 79 50 35Z" />
-          <path d="M99 4 Q99 30 78 33 Q101 32 106 55 Q104 30 125 26 Q102 28 99 4Z" />
-        </svg>
-        <section className="preview" aria-label="Example workspace preview">
-          <div className="mock">
-            <aside>
-              <strong>
-                <span className="tile">S</span> Studio North　⌄
-              </strong>
-              <p>⌕　Search</p>
-              <p>⌂　Overview</p>
-              <small>CHANNELS　　 ＋</small>
-              <p>＃　general</p>
-              <p>＃　design</p>
-              <small>DOCUMENTS　 ＋</small>
-              <p className="active">▤　Project kickoff</p>
-              <p>▤　Meeting notes</p>
-            </aside>
-            <article>
-              <div className="row bar">
-                ▤　 Documents　 /　 <b>Project kickoff</b>
-                <div className="grow" />
-                <span className="live">●　Live</span>
-                <span className="share">Share　→</span>•••
-              </div>
-              <div className="paper">
-                <div className="rocket">🚀</div>
-                <h2>Project kickoff</h2>
-                <p>
-                  Let’s align on the vision, goals, and <mark>next steps</mark>{" "}
-                  for our launch.
-                </p>
-                <hr />
-                <h3>Goals for this sprint</h3>
-                <p>☑　Define the project scope</p>
-                <p>☐　Build the first prototype</p>
-              </div>
-            </article>
+      <div className="mast">
+        <Waves />
+        <nav className="row">
+          <Logo />
+          <div className="row links">
+            <a href="#features">Features</a>
+            <a href="#tour">How it works</a>
           </div>
-          <div className="pointer violet">You</div>
-          <div className="pointer green">Designer</div>
-          <div className="note">
-            One team.
-            <br />
-            One space.
-            <svg viewBox="0 0 140 16">
-              <path
-                d="M4 12Q64 -2 136 7"
-                fill="none"
-                stroke="#e8a827"
-                strokeWidth="3"
+          <div className="row">
+            <button onClick={() => auth("Sign in")}>Sign in</button>
+            <button className="primary" onClick={start}>
+              Get started <span>→</span>
+            </button>
+          </div>
+        </nav>
+        <main className="intro">
+          <div className="pitch">
+            <div className="signal">
+              <i /> Real-time collaboration
+            </div>
+            <h1>
+              One space
+              <br />
+              to work
+              <br />
+              <em>together.</em>
+            </h1>
+            <p>
+              Chat, write, sketch and code with your team. Keep every idea and
+              decision in the same workspace.
+            </p>
+            <div className="row">
+              <button className="primary" onClick={start}>
+                Get started for free <Icon name="Arrow" />
+              </button>
+              <a href="#tour" className="btn">
+                How it works
+              </a>
+            </div>
+          </div>
+          <section
+            id="preview"
+            className="demo"
+            aria-label="Interactive workspace preview"
+          >
+            <div className="row demoTop">
+              <Icon name="Overview" />
+              <b>Studio North</b>
+              <span className="crumb">/　Trailhead</span>
+              <span className="grow" />{" "}
+              <span className="people">
+                <b>J</b>
+                <b>M</b>
+                <b>A</b>
+              </span>
+            </div>
+            <div className="modes">
+              <span
+                className="slider"
+                aria-hidden="true"
+                style={{
+                  transform: "translateX(" + tools.indexOf(view) * 100 + "%)",
+                }}
               />
-            </svg>
-          </div>
-        </section>
-      </main>
+              {tools.map((v, i) => (
+                <button
+                  key={v}
+                  aria-pressed={view === v}
+                  onClick={() => setView(v)}
+                >
+                  <Icon name={v} />
+                  {["Board", "Docs", "Chat", "Code"][i]}
+                </button>
+              ))}
+            </div>
+            <div className="scene" key={view}>
+              {view === "Board" ? (
+                <svg
+                  viewBox="0 0 600 410"
+                  role="img"
+                  aria-label="Design board for a hiking app with a mountain illustration, feedback and color palette"
+                >
+                  <defs>
+                    <filter
+                      id="drop"
+                      x="-30%"
+                      y="-30%"
+                      width="160%"
+                      height="170%"
+                    >
+                      <feDropShadow
+                        dx="0"
+                        dy="7"
+                        stdDeviation="6"
+                        floodOpacity=".12"
+                      />
+                    </filter>
+                  </defs>
+                  <g transform="rotate(-7 128 120)" filter="url(#drop)">
+                    <path fill="#ffe582" d="M46 48h163v148H46z" />
+                    <path fill="#ecdaca" opacity=".8" d="M91 37h73v23H91z" />
+                    <text
+                      x="128"
+                      y="108"
+                      textAnchor="middle"
+                      fontFamily="Caveat"
+                      fontSize="31"
+                    >
+                      Explore the
+                      <tspan x="128" dy="34">
+                        outdoors!
+                      </tspan>
+                    </text>
+                    <path
+                      stroke="#e78840"
+                      strokeWidth="3"
+                      fill="none"
+                      d="M74 158q45-9 106-3"
+                    />
+                  </g>
+                  <path
+                    d="M157 215q53 77 106 5m-19 3 22-8-4 22"
+                    stroke="#25233c"
+                    fill="none"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                  />
+                  <g transform="rotate(5 418 180)" filter="url(#drop)">
+                    <rect
+                      x="292"
+                      y="42"
+                      width="245"
+                      height="286"
+                      rx="16"
+                      fill="white"
+                    />
+                    <svg
+                      x="304"
+                      y="54"
+                      width="221"
+                      height="189"
+                      viewBox="0 0 221 189"
+                    >
+                      <rect width="221" height="189" rx="9" fill="#ffb99c" />
+                      <circle cx="149" cy="65" r="37" fill="#fff2ac" />
+                      <path
+                        fill="#aa91f4"
+                        d="M0 132 80 36l50 64 44-27 47 48v68H0Z"
+                      />
+                      <path
+                        fill="#fff4ec"
+                        d="M46 77 80 36l29 37-24-13-9 11-6-9Z"
+                      />
+                      <path fill="#6851bc" d="M0 92q95 82 221-1v98H0Z" />
+                      <path
+                        fill="#312856"
+                        d="M0 120q61-2 163 69H0ZM221 122q-74 14-146 67h146Z"
+                      />
+                      {[12, 32, 51, 180, 202].map((x, i) => (
+                        <path
+                          key={x}
+                          transform={`translate(${x} ${[76, 95, 111, 97, 68][i]})`}
+                          d="M0 0l-13 39h6l-12 23h16v27h6V62h16L7 39h6Z"
+                          fill="#312856"
+                        />
+                      ))}
+                    </svg>
+                    <text x="311" y="279" fontWeight="750" fontSize="23">
+                      Trailhead
+                    </text>
+                    <text x="311" y="304" fill="#655f75" fontSize="15">
+                      Find your next hike
+                    </text>
+                  </g>
+                  <g filter="url(#drop)">
+                    <rect
+                      x="54"
+                      y="292"
+                      width="212"
+                      height="66"
+                      rx="33"
+                      fill="white"
+                    />
+                    {["#ffae90", "#ffe582", "#aa91f4", "#312856"].map(
+                      (c, i) => (
+                        <circle
+                          key={c}
+                          cx={89 + i * 47}
+                          cy="325"
+                          r="19"
+                          fill={c}
+                        />
+                      ),
+                    )}
+                  </g>
+                  {[
+                    ["Maya", 219, 91, "#6945ea"],
+                    ["Jon", 448, 299, "#087760"],
+                  ].map(([n, x, y, c]) => (
+                    <g
+                      key={n}
+                      className={n === "Maya" ? "cursorA" : "cursorB"}
+                      transform={`translate(${x} ${y})`}
+                      fill={String(c)}
+                    >
+                      <path
+                        stroke="white"
+                        strokeWidth="2"
+                        d="M0 0 12 34l6-15 16-5Z"
+                      />
+                      <rect x="20" y="23" width="77" height="35" rx="12" />
+                      <text
+                        x="58"
+                        y="47"
+                        textAnchor="middle"
+                        fontSize="18"
+                        fill="white"
+                      >
+                        {n}
+                      </text>
+                    </g>
+                  ))}
+                </svg>
+              ) : (
+                <article>
+                  {view === "Document" ? (
+                    <>
+                      <h3>Trailhead launch</h3>
+                      <p>
+                        Help hikers discover nearby trails and plan a weekend
+                        outdoors.
+                      </p>
+                      <hr />
+                      ✓　Choose a color palette
+                      <br />
+                      ○　Test the route finder
+                      <br />
+                      ○　Publish the trail guide
+                    </>
+                  ) : view === "Chat" ? (
+                    <>
+                      <h3># design</h3>
+                      <b>Maya</b>
+                      <p>How does the new mountain cover look?</p>
+                      <b>Jon</b>
+                      <p>Love the sunset. Let’s use it for launch!</p>
+                    </>
+                  ) : (
+                    <>
+                      <h3>trails.ts</h3>
+                      <pre>{`const trails = [
+  "Sunset Ridge",
+  "Pine Loop"
+]
+
+export default trails`}</pre>
+                    </>
+                  )}
+                </article>
+              )}
+            </div>
+          </section>
+        </main>
+      </div>
       <section id="features">
-        <h2>One workspace. Endless collaboration.</h2>
+        <h2>Four ways to work together.</h2>
         <div className="gridCards">
           {features.map(([i, t, p]) => (
             <article key={t}>
-              <b className="tile">{i}</b>
+              <b className="tile">
+                <Icon name={i} />
+              </b>
               <h3>{t}</h3>
               <p>{p}</p>
+              <a href="#preview" onClick={() => setView(i)}>
+                Preview {t.toLowerCase()} <Icon name="Arrow" />
+              </a>
             </article>
           ))}
         </div>
       </section>
       <section id="tour">
         <h2>How it works</h2>
-        <p>
-          1　Create a workspace.　 2　Invite your team.　 3　Start a
-          conversation.
-        </p>
-        <p>
-          Open the same document, board or code room to see edits as they
-          happen.
-        </p>
+        <ol>
+          {[
+            [
+              "Create a workspace",
+              "Give your project a name and open your first channel.",
+            ],
+            [
+              "Invite your team",
+              "Share an invitation link and choose who can edit or view.",
+            ],
+            [
+              "Work together",
+              "Open a document, board or code room to see live edits.",
+            ],
+          ].map(([title, body], i) => (
+            <li key={title}>
+              <span>0{i + 1}</span>
+              <h3>{title}</h3>
+              <p>{body}</p>
+            </li>
+          ))}
+        </ol>
         <button className="primary" onClick={start}>
           Create your account →
         </button>

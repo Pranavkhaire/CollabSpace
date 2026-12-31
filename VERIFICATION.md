@@ -47,3 +47,9 @@ Docker was unavailable. The Compose YAML parsed, but the images, Nginx, PostgreS
 ## Final production browser run
 
 All five browser checkpoints passed against the optimized frontend. Both accounts registered, joined one workspace and exchanged a message. Document text matched after refresh. Both users drew and exported the board. Two Monaco editors converged and shared Python selection, with no worker URL error in this run. The member shared a snippet, the owner shared the document and board, and all three appeared in the member's chat. Both TypeScript projects also passed independent checks after formatting.
+
+### UI refresh
+Web production build, TypeScript and git diff --check passed. A React static render of each of the four preview states showed the expected content and one selected control. Browser layout and interaction checks remain pending because the local Chromium launcher lacks its executable. The build used a temporary network-interface stub for the restricted runner.
+
+### Motion and dashboard layout
+The production build and TypeScript passed with the same runner workaround. Static React checks passed for four preview modes and both dashboard layouts with a sample workspace. Browser animation timing, layout and live interaction remain unverified because the Chromium binary is missing.

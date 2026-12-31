@@ -114,3 +114,41 @@ export function date(s: string) {
     minute: "2-digit",
   });
 }
+const paths: Record<string, string> = {
+  Search: "M18 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 5 6",
+  List: "M4 5h1m4 0h11M4 12h1m4 0h11M4 19h1m4 0h11",
+  Home: "M3 10 12 3l9 7v10h-6v-7H9v7H3Z",
+  Panel: "M3 4h18v16H3zM9 4v16",
+  Inbox: "M3 14 6 4h12l3 10v6H3zM3 14h6q3 6 6 0h6",
+  Plus: "M12 4v16M4 12h16",
+  Arrow: "M4 12h16m-7-7 7 7-7 7",
+  Close: "M6 6l12 12M18 6 6 18",
+  Chat: "M4 9h16M3 15h16M10 3 6 21M18 3l-4 18",
+  Document: "M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h4",
+  Board: "M3 3h18v12l-6 6H3zM15 21v-6h6M7 8h9M7 12h4",
+  Code: "m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16",
+  Overview: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+  Members:
+    "M3 20a6 6 0 0 1 12 0M9 4a4 4 0 1 1-.01 0M16 5q6 3 0 6M17 14q4 1 4 6",
+  Activity: "M2 12h5l3-9 4 18 3-9h5",
+  Settings:
+    "M4 7h6m4 0h6M4 17h10m4 0h2M12 5a2 2 0 1 1-.01 0M16 15a2 2 0 1 1-.01 0",
+};
+export function Icon({ name }: { name: string }) {
+  return (
+    <svg
+      aria-hidden
+      className="glyph"
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={paths[name]} />
+    </svg>
+  );
+}

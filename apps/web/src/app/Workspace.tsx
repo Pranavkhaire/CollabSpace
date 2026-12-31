@@ -20,6 +20,12 @@ export default function Workspace({
   const [w, set] = useState<any>(),
     [drawer, toggle] = useState(false),
     [link, invite] = useState("");
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 850px)");
+    const reset = () => toggle(false);
+    media.addEventListener("change", reset);
+    return () => media.removeEventListener("change", reset);
+  }, []);
   const sid = space.id,
     path = "/spaces/" + sid,
     role = space.role,
@@ -159,14 +165,12 @@ export default function Workspace({
     popup("Share");
   }
   async function post() {
-    const ack = await socket
-      .timeout(6000)
-      .emitWithAck("share", {
-        rid: channel,
-        shared: r.id,
-        body: snippet || "Open " + r.name,
-        nonce: crypto.randomUUID(),
-      });
+    const ack = await socket.timeout(6000).emitWithAck("share", {
+      rid: channel,
+      shared: r.id,
+      body: snippet || "Open " + r.name,
+      nonce: crypto.randomUUID(),
+    });
     if (ack.error) throw Error(ack.error);
     toast("Shared in chat");
     popup("");
@@ -179,11 +183,22 @@ export default function Workspace({
     );
   return (
     <main className="shell">
-      <div className={"side " + (drawer ? "shown" : "")}>
+      {drawer && (
+        <button
+          aria-label="Close navigation"
+          className="scrim"
+          onClick={() => toggle(false)}
+        />
+      )}
+      <div className={"side " + (drawer ? "shown" : "")} id="navigation">
         <div className="rail stack">
-          {drawer && <button onClick={() => toggle(false)}>×</button>}
+          {drawer && (
+            <button aria-label="Hide navigation" onClick={() => toggle(false)}>
+              <Icon name="Close" />
+            </button>
+          )}
           <button title="Dashboard" onClick={() => (location.hash = "")}>
-            ⌂
+            <Icon name="Home" />
           </button>
           {me.spaces.map((s: any) => (
             <button
@@ -199,7 +214,7 @@ export default function Workspace({
             title="Create workspace"
             onClick={() => open("Create workspace")}
           >
-            ＋
+            <Icon name="Plus" />
           </button>
           <div className="grow" />
           {profile}
@@ -213,13 +228,19 @@ export default function Workspace({
               key={x}
               onClick={() => go(x)}
             >
+              <Icon name={x} />
               {x}
             </button>
           ))}
 
           {["Chat", "Document", "Board", "Code"].map((kind) => (
             <details key={kind} open>
-              <summary>{kind}</summary>
+              <summary>
+                {kind}
+                <span>
+                  {w.resources.filter((x: any) => x.kind === kind).length}
+                </span>
+              </summary>
               {w.resources
                 .filter((x: any) => x.kind === kind)
                 .map((x: any) => (
@@ -228,7 +249,7 @@ export default function Workspace({
                     key={x.id}
                     onClick={() => go(x.id)}
                   >
-                    {kind === "Chat" ? "# " : ""}
+                    <Icon name={kind} />
                     {x.name}{" "}
                     {kind === "Chat" &&
                     x.id !== rid &&
@@ -251,14 +272,17 @@ export default function Workspace({
         <header className="row">
           <button
             aria-label="Toggle navigation"
+            aria-controls="navigation"
             className="menu"
             onClick={() => toggle(!drawer)}
           >
-            ☰
+            <Icon name="Panel" />
           </button>
           <h3 className="grow truncate">{r?.name || rid || "Overview"}</h3>
 
-          <small>{online ? "● Online" : "Connecting…"}</small>
+          <small className={online ? "connected" : ""}>
+            {online ? "● Online" : "Connecting…"}
+          </small>
           {r &&
             write &&
             (admin || (r.kind !== "Chat" && r.creator === me.id)) && (
@@ -289,10 +313,11 @@ export default function Workspace({
             )}
           {/* HEADER */}
           <button title="Search (Ctrl or ⌘ K)" onClick={() => popup("Search")}>
-            Search
+            <Icon name="Search" /> Search
           </button>
           <button onClick={() => popup("Inbox")}>
-            Inbox {alerts.filter((x) => !x.read).length || ""}
+            <Icon name="Inbox" /> Inbox{" "}
+            {alerts.filter((x) => !x.read).length || ""}
           </button>
           {r && write && r.kind !== "Chat" && (
             <button className="primary" onClick={() => share()}>
@@ -403,7 +428,7 @@ export default function Workspace({
             <Shared key={r.id} {...{ r, me, write, w, socket, share }} />
           )
         ) : (
-          <section className="content stack">
+          <section key={rid} className="content stack">
             {rid === "Members" ? (
               <>
                 {admin && (
@@ -515,7 +540,10 @@ export default function Workspace({
               <>
                 {rid !== "Activity" && (
                   <>
-                    <h2>{w.name}</h2>
+                    <div className="welcome">
+                      <small>Workspace overview</small>
+                      <h2>{w.name}</h2>
+                    </div>
                     <p>
                       {w.description ||
                         "Invite your team or open a resource below."}
@@ -523,7 +551,10 @@ export default function Workspace({
                     <div className="gridCards">
                       {w.resources.map((x: any) => (
                         <button key={x.id} onClick={() => go(x.id)}>
-                          <small>{x.kind}</small>
+                          <span className="kind" data-kind={x.kind}>
+                            <Icon name={x.kind} />
+                            {x.kind}
+                          </span>
                           <h3>{x.name}</h3>
                         </button>
                       ))}
@@ -544,3 +575,5 @@ export default function Workspace({
     </main>
   );
 }
+
+import { Icon } from "./ui";

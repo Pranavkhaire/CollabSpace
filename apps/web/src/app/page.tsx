@@ -1,8 +1,9 @@
 "use client";
 // One client session across deep links, invitations and workspace tools.
 import { useState, useEffect, useRef } from "react";
+import { flushSync } from "react-dom";
 import Landing from "./Landing";
-import { api, avatar, Form, Logo, toast, date } from "./ui";
+import { api, avatar, Icon, Form, Logo, toast, date } from "./ui";
 import Workspace from "./Workspace";
 export default function Page() {
   const [me, user] = useState<any>(),
@@ -53,6 +54,20 @@ export default function Page() {
     Profile: { name: me?.name },
     "Change password": { current: "", password: "" },
   };
+  const [list, setList] = useState(false);
+  function changeLayout(next: boolean) {
+    if (list === next) return;
+    if (
+      !document.startViewTransition ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setList(next);
+      return;
+    }
+    document.startViewTransition(() => {
+      flushSync(() => setList(next));
+    });
+  }
   const [q, search] = useState("");
   const [recent, visits] = useState<any[]>([]);
   useEffect(() => {
@@ -78,16 +93,22 @@ export default function Page() {
             <Logo />
             {profile}
           </nav>
-          <div className="wrap stack">
-            <h2>Welcome, {me.name}</h2>
-            <div className="row flexible">
-              <input
-                className="grow"
-                aria-label="Search workspaces"
-                placeholder="Search workspaces"
-                value={q}
-                onChange={(e) => search(e.target.value)}
-              />
+          <div className="wrap stack dashboard">
+            <div className="welcome">
+              <small>Personal dashboard</small>
+              <h2>Welcome, {me.name}</h2>
+            </div>
+            <div className="row flexible controls">
+              <label className="query grow">
+                <Icon name="Search" />
+                <input
+                  className="grow"
+                  aria-label="Search workspaces"
+                  placeholder="Search workspaces"
+                  value={q}
+                  onChange={(e) => search(e.target.value)}
+                />
+              </label>
               <button className="btn" onClick={() => open("Join workspace")}>
                 Join workspace
               </button>
@@ -95,18 +116,51 @@ export default function Page() {
                 className="primary"
                 onClick={() => open("Create workspace")}
               >
-                Create workspace
+                <Icon name="Plus" /> Create workspace
               </button>
             </div>
-            <div className="gridCards">
+            <div className="row">
+              <h3 className="grow">Your workspaces</h3>
+              <div
+                className="switcher"
+                role="group"
+                aria-label="Workspace layout"
+              >
+                {["Overview", "List"].map((v, i) => (
+                  <button
+                    key={v}
+                    aria-label={i ? "List view" : "Grid view"}
+                    aria-pressed={list === !!i}
+                    onClick={() => changeLayout(!!i)}
+                  >
+                    <Icon name={v} />
+                  </button>
+                ))}
+              </div>
+            </div>
+            {q &&
+              !me.spaces.some((s: any) =>
+                s.name.toLowerCase().includes(q.toLowerCase()),
+              ) && <p>No workspaces match your search.</p>}
+            <div className={"gridCards spaces" + (list ? " rows" : "")}>
               {me.spaces
                 .filter((s: any) =>
                   s.name.toLowerCase().includes(q.toLowerCase()),
                 )
                 .map((s: any) => (
                   <button key={s.id} onClick={() => (location.hash = s.id)}>
-                    <span className="tile">{s.name[0]}</span>
-                    {s.role}
+                    <span
+                      className="tile"
+                      style={{
+                        backgroundColor:
+                          "hsl(" +
+                          ((s.name.charCodeAt(0) * 41) % 360) +
+                          " 54% 43%)",
+                      }}
+                    >
+                      {s.name.slice(0, 2).toUpperCase()}
+                    </span>
+                    <small>{s.role}</small>
                     <h3>{s.name}</h3>
                     <p>
                       {s._count.members} on team · {date(s.updated)}
@@ -119,13 +173,18 @@ export default function Page() {
                 <h3>Recently opened</h3>
                 {recent.map((x) => (
                   <button
-                    className="btn"
+                    className="recent row"
                     key={x.rid}
                     onClick={() =>
                       (location.hash = x.resource.sid + "/" + x.rid)
                     }
                   >
-                    {x.resource.kind} · {x.resource.name} · {date(x.seen)}
+                    <span className="kind" data-kind={x.resource.kind}>
+                      <Icon name={x.resource.kind} />
+                      {x.resource.kind}
+                    </span>
+                    <span className="grow truncate">{x.resource.name}</span>
+                    <small>{date(x.seen)}</small>
                   </button>
                 ))}
               </>
@@ -145,7 +204,7 @@ export default function Page() {
             <div className="row">
               <h2 className="grow">{modal}</h2>
               <button aria-label="Close" onClick={() => open("")}>
-                ×
+                <Icon name="Close" />
               </button>
             </div>
             {modal === "Profile" && me && <p>{me.email} · Signed in</p>}
